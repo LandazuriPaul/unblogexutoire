@@ -25,7 +25,7 @@ printf "> Installing Go %s and pinning it in mise/config.toml...\n" "$version"
 mise upgrade --bump "go@$version"
 
 printf "\n> Setting the go line in go.mod...\n"
-mise exec -- go mod edit -go="$version"
+mise exec -- go mod edit -go="$version" -toolchain=none
 
 # Refresh every platform, not only this machine's: CI and Docker install linux-x64.
 printf "\n> Locking for every platform...\n"
