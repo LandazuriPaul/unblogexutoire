@@ -27,9 +27,10 @@ mise upgrade --bump "go@$version"
 printf "\n> Setting the go line in go.mod...\n"
 mise exec -- go mod edit -go="$version" -toolchain=none
 
-# Refresh every platform, not only this machine's: CI and Docker install linux-x64.
+# Refresh every platform in lockfile_platforms, not only this machine's: CI and Docker
+# install linux-x64.
 printf "\n> Locking for every platform...\n"
-mise lock --platform linux-x64,linux-arm64,macos-arm64
+mise lock
 
 actual="$(mise exec -- go env GOVERSION)"
 if [[ "$actual" != "go$version" ]]; then
