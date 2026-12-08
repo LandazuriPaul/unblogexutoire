@@ -28,6 +28,7 @@ Every command goes through mise, locally and in CI (`mise tasks` lists them):
 | `mise run image:build` | Build `ghcr.io/landazuripaul/unblogexutoire:<short-sha>` and `:latest` (`-dirty` if the tree has changes) |
 | `mise run image:run`   | Build, then run the image on :8080, read-only, like the cluster does  |
 | `mise run image:push`  | Build, then push both tags (needs `docker login ghcr.io`; refuses `-dirty`) |
+| `mise run go:bump <version>` | Upgrade Go everywhere it's pinned (mise config, lockfile, `go.mod`), then vet and test |
 
 ## Adding a post
 
@@ -71,13 +72,16 @@ Every push to `main` runs the checks, then pushes `ghcr.io/landazuripaul/unbloge
 
 - Go modules, the Docker base images and the GitHub Actions: Dependabot opens one grouped PR a
   month. Merge it once CI is green.
-- Go itself is pinned in `mise/config.toml`, which Dependabot doesn't read. Bump `go` there and the
-  `go` line in `go.mod`, then run:
+- Go itself is pinned in `mise/config.toml`, which Dependabot doesn't read. When a new Go release
+  is out, run:
 
   ```sh
-  mise lock --platform linux-x64,linux-arm64,macos-arm64
-  mise run test
+  mise run go:bump 1.27.5   # the exact version you want
   ```
+
+  It pins the version in `mise/config.toml`, sets the `go` line in `go.mod`, refreshes
+  `mise/mise.lock` for every platform (CI and the Docker build install from it), then vets and
+  tests. Commit the three changed files and push; CI builds the new image.
 
 `mise/config.toml` sets `GOTOOLCHAIN=local`, so the Go that mise installs is always the one used,
 even if a global `go env -w GOTOOLCHAIN=…` would otherwise make Go download and switch to

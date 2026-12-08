@@ -126,11 +126,12 @@ in CI and in the Docker build (the same layout as the maintainer's other Go proj
 
 ```
 .miserc.toml          # env = ["dev"]: local default loads the dev tools on top of the base
-mise/config.toml      # base: go = "1.27.4" + all tasks           -> local, CI, Docker build
+mise/config.toml      # base: go = "<pinned>" + all tasks         -> local, CI, Docker build
 mise/config.dev.toml  # "go:golang.org/x/tools/gopls" (for Zed)    -> local only
 mise/mise.lock        # locked with `mise lock --platform linux-x64,linux-arm64,macos-arm64`
 mise/mise.dev.lock
 mise/tasks/image/*.sh # file tasks for the Docker image
+mise/tasks/go/bump.sh # file task to upgrade Go
 ```
 
 Tasks (`mise run <task>`, `mise tasks` lists them):
@@ -144,10 +145,14 @@ Tasks (`mise run <task>`, `mise tasks` lists them):
 | `image:build` | `docker build`, tagged `ghcr.io/landazuripaul/unblogexutoire:<short-sha>` and `:latest` |
 | `image:run`   | builds, then runs the image on `:8080` with the production flags            |
 | `image:push`  | builds, then pushes both tags (needs `docker login ghcr.io`)                |
+| `go:bump <version>` | upgrades Go everywhere it's pinned, then runs `vet` and `test`        |
 
-The Go version is **only** pinned in `mise/config.toml` (and the matching `go` line in `go.mod`).
-Upgrading Go is a manual change to both, then `mise lock`, a few times a year. Dependabot
-doesn't read mise configs.
+The Go version is **only** pinned in `mise/config.toml` (locked in `mise/mise.lock`) and the
+matching `go` line in `go.mod`; no doc repeats it. Dependabot doesn't read mise configs, so
+upgrading Go stays a manual step, a few times a year: `mise run go:bump <version>`. It runs
+`mise upgrade --bump go@<version>`, `go mod edit -go=<version>` and
+`mise lock --platform linux-x64,linux-arm64,macos-arm64`, checks the resolved Go version, then
+vets and tests.
 
 ## 10. Build and CI
 

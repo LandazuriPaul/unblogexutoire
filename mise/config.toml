@@ -3,7 +3,7 @@
 #   config.dev.toml  editor tooling (gopls, for Zed) -> local only (MISE_ENV=dev, see .miserc.toml)
 # Each config is locked in its own lockfile (mise.lock, mise.dev.lock): after a version
 # change, run `mise lock --platform linux-x64,linux-arm64,macos-arm64`.
-# Upgrading Go: bump `go` here and the `go` line in go.mod, then lock.
+# Upgrading Go: `mise run go:bump <version>` (updates this file, mise.lock and go.mod).
 
 [tools]
 go = "1.27.4"
