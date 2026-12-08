@@ -6,7 +6,7 @@
 # Upgrading Go: `mise run go:bump <version>` (updates this file, mise.lock and go.mod).
 
 [tools]
-go = "1.27.4"
+go = "1.27.5"
 
 [env]
 # Always use the Go installed by mise: never let a GOTOOLCHAIN from the user's go env file
