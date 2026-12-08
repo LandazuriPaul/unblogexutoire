@@ -17,7 +17,8 @@ mise install
 
 ## Tasks
 
-Every command goes through mise, locally and in CI (`mise tasks` lists them):
+Every command goes through mise, locally and in CI (`mise tasks` lists them). Its config, lockfiles
+and file tasks live in the hidden `.mise/` directory: `rg` and `fd` skip it unless you pass `--hidden`.
 
 | Task               | Does                                                                     |
 |--------------------|--------------------------------------------------------------------------|
@@ -72,17 +73,17 @@ Every push to `main` runs the checks, then pushes `ghcr.io/landazuripaul/unbloge
 
 - Go modules, the Docker base images and the GitHub Actions: Dependabot opens one grouped PR a
   month. Merge it once CI is green.
-- Go itself is pinned in `mise/config.toml`, which Dependabot doesn't read. When a new Go release
+- Go itself is pinned in `.mise/config.toml`, which Dependabot doesn't read. When a new Go release
   is out, run:
 
   ```sh
   mise run go:bump 1.27.5   # the exact version you want
   ```
 
-  It pins the version in `mise/config.toml`, sets the `go` line in `go.mod`, refreshes
-  `mise/mise.lock` for every platform (CI and the Docker build install from it), then vets and
+  It pins the version in `.mise/config.toml`, sets the `go` line in `go.mod`, refreshes
+  `.mise/mise.lock` for every platform (CI and the Docker build install from it), then vets and
   tests. Commit the three changed files and push; CI builds the new image.
 
-`mise/config.toml` sets `GOTOOLCHAIN=local`, so the Go that mise installs is always the one used,
+`.mise/config.toml` sets `GOTOOLCHAIN=local`, so the Go that mise installs is always the one used,
 even if a global `go env -w GOTOOLCHAIN=…` would otherwise make Go download and switch to
 another toolchain.

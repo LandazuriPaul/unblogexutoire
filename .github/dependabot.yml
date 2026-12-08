@@ -1,6 +1,6 @@
 # One grouped PR per month for everything: Go modules, the Dockerfile base images (mise
 # builder, distroless) and the GitHub Actions. Merge by hand once CI is green.
-# The Go toolchain itself is pinned in mise/config.toml, which Dependabot doesn't read:
+# The Go toolchain itself is pinned in .mise/config.toml, which Dependabot doesn't read:
 # bump it by hand (see README).
 version: 2
 

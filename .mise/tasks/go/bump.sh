@@ -5,7 +5,7 @@
 # Examples:
 #   mise run go:bump 1.27.5
 #
-# Go is pinned in two places only: `go` in mise/config.toml (locked in mise/mise.lock, which
+# Go is pinned in two places only: `go` in .mise/config.toml (locked in .mise/mise.lock, which
 # CI and the Docker build install from) and the `go` line in go.mod. Commit the three files
 # this task changes. Dependabot doesn't read mise configs, so this stays a manual step.
 set -euo pipefail
@@ -21,7 +21,7 @@ cd "$root"
 
 # Naming the version keeps the bump on that release (a bare --bump could jump to a new
 # minor) and bypasses mise's minimum release age for a release published today.
-printf "> Installing Go %s and pinning it in mise/config.toml...\n" "$version"
+printf "> Installing Go %s and pinning it in .mise/config.toml...\n" "$version"
 mise upgrade --bump "go@$version"
 
 printf "\n> Setting the go line in go.mod...\n"
@@ -42,4 +42,4 @@ mise run vet
 mise run test
 
 printf "\n> Done. Review and commit:\n"
-git status --short -- mise/config.toml mise/mise.lock go.mod
+git status --short -- .mise/config.toml .mise/mise.lock go.mod
